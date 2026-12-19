@@ -1,0 +1,6 @@
+apiVersion: v2
+name: contextbridge-mcp
+description: Sensifai NGSI MCP (NGSI-LD MCP Server by Sensifai) for FIWARE Context Brokers
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

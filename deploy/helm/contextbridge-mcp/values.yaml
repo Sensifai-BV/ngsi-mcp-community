@@ -1,0 +1,52 @@
+replicaCount: 1
+terminationGracePeriodSeconds: 30
+
+pdb:
+  enabled: false
+  minAvailable: 1
+
+image:
+  repository: ghcr.io/sensifai-bv/ngsi-mcp-community
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8000
+
+ingress:
+  enabled: false
+  className: nginx
+  hosts:
+    - host: mcp.example.eu
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+env:
+  APP_ENV: production
+  LOG_LEVEL: INFO
+  MCP_AUTH_MODE: oauth2
+  MCP_REQUIRED_SCOPES: "ngsi:read"
+  ALLOW_LOCAL_HTTP_BROKERS: "false"
+
+existingSecretName: contextbridge-mcp-secrets
+
+networkPolicy:
+  egressPorts:
+    - 5432
+    - 443
+    - 4318
+  # Add non-443 broker/IoT/QuantumLeap ports (e.g. [1026, 9090, 8083, 4041, 8668]) if cluster services use custom ports
+  extraEgressPorts: []
+  # Optional Kubernetes NetworkPolicy 'from' peers restricting ingress to port 8000 (e.g. ingress controller namespaceSelector)
+  ingressFrom: []
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 1000m
+    memory: 512Mi

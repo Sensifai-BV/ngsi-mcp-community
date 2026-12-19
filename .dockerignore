@@ -1,0 +1,13 @@
+.venv
+.git
+.pytest_cache
+.mypy_cache
+.ruff_cache
+web/node_modules
+web/test-results
+docs/verification/artifacts/*.json
+__pycache__
+*.pyc
+.env
+.env.*
+!.env.example

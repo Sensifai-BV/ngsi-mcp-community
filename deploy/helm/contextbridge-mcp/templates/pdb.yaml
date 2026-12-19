@@ -1,0 +1,12 @@
+{{- if and .Values.pdb.enabled (gt (int .Values.replicaCount) 1) }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "contextbridge-mcp.fullname" . }}
+spec:
+  minAvailable: {{ .Values.pdb.minAvailable | default 1 }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "contextbridge-mcp.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}

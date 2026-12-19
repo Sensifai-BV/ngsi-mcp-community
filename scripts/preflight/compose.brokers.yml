@@ -1,0 +1,171 @@
+services:
+  mongo-orionld:
+    image: mongo:5.0
+    healthcheck:
+      test: ["CMD", "mongo", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  orion-ld:
+    image: fiware/orion-ld:1.13.0
+    depends_on:
+      mongo-orionld:
+        condition: service_healthy
+    command: ["-dbhost", "mongo-orionld", "-logLevel", "WARN"]
+    ports:
+      - "11026:1026"
+
+  scorpio-postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: ngb
+      POSTGRES_PASSWORD: ngb
+      POSTGRES_DB: ngb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ngb -d ngb"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  scorpio:
+    image: scorpiobroker/all-in-one-runner:linux-amd64-6.0.2
+    depends_on:
+      scorpio-postgres:
+        condition: service_healthy
+    environment:
+      DBHOST: scorpio-postgres
+    ports:
+      - "19090:9090"
+
+  stellio-postgres:
+    image: stellio/stellio-timescale-postgis:18-2.31.0-3.7
+    environment:
+      POSTGRES_USER: stellio
+      POSTGRES_PASS: stellio_password
+      POSTGRES_DBNAME: stellio_search,stellio_subscription
+      POSTGRES_MULTIPLE_EXTENSIONS: postgis,timescaledb,pgcrypto
+      ACCEPT_TIMESCALE_TUNING: "TRUE"
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=stellio_password psql -h localhost -p 5432 -U stellio -d stellio_subscription -c 'SELECT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+
+  stellio-kafka:
+    image: confluentinc/cp-kafka:8.3.2
+    hostname: stellio-kafka
+    environment:
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://stellio-kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_PROCESS_ROLES: "broker,controller"
+      KAFKA_NODE_ID: 1
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@stellio-kafka:29093"
+      KAFKA_LISTENERS: CONTROLLER://stellio-kafka:29093,PLAINTEXT://stellio-kafka:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: "PLAINTEXT"
+      KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+      KAFKA_LOG4J_ROOT_LOGLEVEL: WARN
+      CLUSTER_ID: ZGE2MTQ4NDk4NGU3NDE2Mm
+
+  stellio-search:
+    image: stellio/stellio-search-service:2.39.1
+    # Exits with code 0 when Postgres is still running its init-time server; retry until it is up.
+    restart: unless-stopped
+    depends_on:
+      stellio-postgres:
+        condition: service_healthy
+      stellio-kafka:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: stellio-kafka:9092
+      SPRING_R2DBC_URL: r2dbc:pool:postgresql://stellio-postgres/stellio_search
+      SPRING_FLYWAY_URL: jdbc:postgresql://stellio-postgres/stellio_search
+      SPRING_R2DBC_USERNAME: stellio
+      SPRING_R2DBC_PASSWORD: stellio_password
+      APPLICATION_AUTHENTICATION_ENABLED: "false"
+      STELLIO_AUTHENTICATION_ALLOW_PUBLIC_PERMISSION: "false"
+      APPLICATION_TENANTS_0_ISSUER: https://sso.eglobalmark.com/auth/realms/stellio
+      APPLICATION_TENANTS_0_NAME: urn:ngsi-ld:tenant:default
+      APPLICATION_TENANTS_0_DBSCHEMA: public
+    ports:
+      - "18083:8083"
+
+  mongo-orionv2:
+    image: mongo:5.0
+    healthcheck:
+      test: ["CMD", "mongo", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  orion-v2:
+    image: fiware/orion:3.11.0
+    depends_on:
+      mongo-orionv2:
+        condition: service_healthy
+    command: ["-dbhost", "mongo-orionv2", "-logLevel", "WARN"]
+    ports:
+      - "11027:1026"
+
+  iotagent-json:
+    image: fiware/iotagent-json:3.14.0
+    depends_on:
+      mongo-orionv2:
+        condition: service_healthy
+      orion-v2:
+        condition: service_started
+    environment:
+      IOTA_CB_HOST: orion-v2
+      IOTA_CB_PORT: "1026"
+      IOTA_NORTH_PORT: "4041"
+      IOTA_REGISTRY_TYPE: mongodb
+      IOTA_LOG_LEVEL: WARN
+      IOTA_TIMESTAMP: "true"
+      IOTA_CB_NGSI_VERSION: v2
+      IOTA_MONGO_URI: mongodb://mongo-orionv2:27017/iotagentjson
+      IOTA_HTTP_PORT: "7896"
+      IOTA_PROVIDER_URL: http://iotagent-json:4041
+      IOTA_DEFAULT_RESOURCE: /iot/json
+    ports:
+      - "14041:4041"
+      - "17896:7896"
+
+  quantumleap-db:
+    image: stellio/stellio-timescale-postgis:18-2.31.0-3.7
+    environment:
+      POSTGRES_USER: quantumleap
+      POSTGRES_PASS: quantumleap
+      POSTGRES_DBNAME: quantumleap
+      POSTGRES_MULTIPLE_EXTENSIONS: postgis,timescaledb,pgcrypto
+      ACCEPT_TIMESCALE_TUNING: "TRUE"
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=quantumleap psql -h localhost -p 5432 -U quantumleap -d quantumleap -c 'SELECT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  quantumleap:
+    image: orchestracities/quantumleap:1.0.0
+    depends_on:
+      quantumleap-db:
+        condition: service_healthy
+    environment:
+      QL_DEFAULT_DB: timescale
+      POSTGRES_HOST: quantumleap-db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB_NAME: quantumleap
+      POSTGRES_DB_USER: quantumleap
+      POSTGRES_DB_PASS: quantumleap
+      POSTGRES_USE_SSL: "false"
+      LOGLEVEL: WARNING
+    ports:
+      - "18668:8668"
+
+  opa:
+    image: openpolicyagent/opa:latest-static
+    command: ["run", "--server", "--addr=:8181"]
+    ports:
+      - "18181:8181"

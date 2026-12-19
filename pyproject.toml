@@ -1,0 +1,76 @@
+[project]
+name = "contextbridge-mcp"
+version = "0.2.0"
+description = "Sensifai NGSI MCP Community Edition — source-available MCP server and governance console connecting AI assistants to FIWARE NGSI-LD / NGSI-v2 context brokers"
+readme = "README.md"
+license = { text = "BUSL-1.1" }
+requires-python = ">=3.13,<3.15"
+dependencies = [
+  "mcp>=2.3.0,<3",
+  "fastapi>=0.115.0,<1",
+  "httpx>=0.28.1,<0.29",
+  "pydantic>=2.12.0,<3",
+  "pydantic-settings>=2.7.0,<3",
+  "PyLD>=3.3.0,<4",
+  "PyJWT[crypto]>=2.10.1,<3",
+  "sqlalchemy[asyncio]>=2.0.36,<3",
+  "asyncpg>=0.30.0,<1",
+  "alembic>=1.14.0,<2",
+  "structlog>=24.4.0,<26",
+  "opentelemetry-sdk>=1.28.0,<2",
+  "opentelemetry-instrumentation-httpx>=0.49b0,<1",
+]
+
+[project.urls]
+Homepage = "https://github.com/Sensifai-BV/ngsi-mcp-community"
+Documentation = "https://github.com/Sensifai-BV/ngsi-mcp-community/tree/main/docs"
+Issues = "https://github.com/Sensifai-BV/ngsi-mcp-community/issues"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3.0,<10",
+  "pytest-asyncio>=0.25.0,<2",
+  "hypothesis>=6.115.0,<7",
+  "mypy>=1.13.0,<2",
+  "ruff>=0.8.0,<1",
+  "pip-audit>=2.7.3,<3",
+  "cyclonedx-bom>=5.0.0,<8",
+]
+
+[project.scripts]
+contextbridge = "contextbridge.main:cli"
+
+[build-system]
+requires = ["hatchling>=1.26.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/contextbridge"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "ASYNC", "RUF"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*" = ["S105", "S106"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_unused_configs = true
+mypy_path = "src"
+packages = ["contextbridge"]
+
+[[tool.mypy.overrides]]
+module = ["pyld", "asyncpg"]
+ignore_missing_imports = true

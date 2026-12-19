@@ -1,0 +1,31 @@
+groups:
+  - name: sensifai-ngsi-mcp
+    rules:
+      - alert: SensifaiNgsiMcpHighErrorRate
+        expr: sum(rate(contextbridge_mcp_requests_total{decision="ERROR"}[5m])) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Elevated MCP tool error rate (> 0.5 req/s over 5m)
+      - alert: SensifaiNgsiMcpUpstreamBrokerUnavailable
+        expr: sum(rate(contextbridge_broker_requests_total{status_code=~"0|502|503|504"}[5m])) > 0.2
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: Upstream FIWARE Context Broker or IoT Agent unavailable
+      - alert: SensifaiNgsiMcpDeadLetterGrowth
+        expr: increase(contextbridge_events_dlq_total[15m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Durable event bus sent notification(s) to Dead Letter Queue
+      - alert: SensifaiNgsiMcpAuthDeniedSpike
+        expr: sum(rate(contextbridge_auth_checks_total{outcome="deny"}[5m])) > 1.0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Elevated authentication / OAuth2 denial rate

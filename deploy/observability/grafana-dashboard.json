@@ -1,0 +1,51 @@
+{
+  "title": "Sensifai NGSI MCP — Enterprise Operations & Security",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "MCP Requests by Action & Decision",
+      "targets": [
+        {
+          "expr": "sum by (action, decision) (rate(contextbridge_mcp_requests_total[5m]))"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Upstream Broker & IoT Agent HTTP Statuses",
+      "targets": [
+        {
+          "expr": "sum by (vendor, status_code) (rate(contextbridge_broker_requests_total[5m]))"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Durable Event Outbox Throughput & DLQ",
+      "targets": [
+        {
+          "expr": "sum(rate(contextbridge_events_published_total[5m]))"
+        },
+        {
+          "expr": "sum(rate(contextbridge_events_dlq_total[5m]))"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "OAuth2 & Session Auth Decisions",
+      "targets": [
+        {
+          "expr": "sum by (surface, outcome) (rate(contextbridge_auth_checks_total[5m]))"
+        }
+      ]
+    }
+  ]
+}

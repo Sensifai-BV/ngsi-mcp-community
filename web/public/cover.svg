@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none" role="img" aria-label="Sensifai NGSI MCP cover banner">
+  <rect width="1200" height="630" fill="#F8FAFC"/>
+  <rect x="48" y="48" width="1104" height="534" rx="24" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="96" y="108" width="84" height="84" rx="18" fill="#0F766E"/>
+  <circle cx="122" cy="136" r="7" fill="#FFFFFF"/>
+  <circle cx="154" cy="136" r="7" fill="#FFFFFF"/>
+  <circle cx="138" cy="166" r="8" fill="#99F6E4"/>
+  <path d="M126 142L134 159M150 142L142 159M129 136H147" stroke="#CCFBF1" stroke-width="3.5" stroke-linecap="round"/>
+  <text x="208" y="144" fill="#0F172A" font-family="Inter, Arial, sans-serif" font-size="42" font-weight="700">Sensifai NGSI MCP</text>
+  <text x="208" y="186" fill="#0F766E" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600">NGSI-LD MCP Server by Sensifai</text>
+  <text x="96" y="274" fill="#334155" font-family="Inter, Arial, sans-serif" font-size="24">Read-only, OAuth 2.1 secured Context Broker access for Orion-LD, Scorpio, and Stellio.</text>
+  <rect x="96" y="340" width="235" height="64" rx="12" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="120" y="379" fill="#0F172A" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600">Multi-Broker NGSI-LD</text>
+  <rect x="355" y="340" width="250" height="64" rx="12" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="380" y="379" fill="#0F172A" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600">Zero-Trust Authorization</text>
+  <rect x="629" y="340" width="245" height="64" rx="12" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="654" y="379" fill="#0F172A" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600">EU-Ready Governance</text>
+  <rect x="898" y="340" width="206" height="64" rx="12" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="926" y="379" fill="#065F46" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600">Safe Read-Only P0</text>
+  <text x="96" y="516" fill="#64748B" font-family="Inter, Arial, sans-serif" font-size="18">https://ngsi-mcp.sensifai.com  ·  Customer-Managed Docker / Coolify / Kubernetes</text>
+</svg>
